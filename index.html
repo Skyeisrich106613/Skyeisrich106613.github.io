@@ -76,6 +76,13 @@
   .plays .pn{font-size:15.5px}
   .plays .pg{font-size:13.5px;color:var(--stone);white-space:nowrap}
   .plays a:hover .pn,.plays a:hover .pg{color:var(--accent)}
+  .invite{margin:18px 0 28px 74px;padding:16px 18px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2)}
+  .invite p{margin:0 0 12px;font-family:var(--serif);font-size:16.5px;line-height:1.6;color:var(--ink)}
+  .invite form{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+  .invite input[type=email]{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4}
+  .invite input[type=email]:focus{outline:none;border-color:var(--accent)}
+  .invite button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 22px;font-family:var(--sans);font-size:15px;line-height:1.4;cursor:pointer}
+  .invite button:hover{background:var(--ink)}
   .writing a.row{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:baseline;padding:20px 0;border-top:1px solid var(--line)}
   .writing a.row:first-child{border-top:0;padding-top:0}
   .writing a.row:last-child{padding-bottom:0}
@@ -106,6 +113,8 @@
     .links{grid-template-columns:1fr}
     .links a:nth-child(2){border-top:1px solid var(--line);padding-top:20px}
     .plays{margin-left:48px;padding:12px 14px}
+    .invite{margin-left:48px;padding:14px}
+    .invite button{width:100%}
     .plays a{flex-direction:column;gap:0}
     footer{flex-direction:column;gap:6px;padding:32px 0 44px}
   }
@@ -158,6 +167,14 @@
           <a href="https://playmyai.com/g/kizcrft9" target="_blank" rel="noopener"><span class="pn">《方块大爆炸》</span><span class="pg">PlayMyAI ↗</span></a>
           <a href="https://www.bilibili.com/toy/YU3jryDEg1sy7V67/index.html" target="_blank" rel="noopener"><span class="pn">「中国胃人格鉴定局」</span><span class="pg">哔哩哔哩 ↗</span></a>
           <a href="https://www.bilibili.com/toy/Skye-is-rich/index.html" target="_blank" rel="noopener"><span class="pn">「测一测你的灵魂适配什么样的野生动物」</span><span class="pg">哔哩哔哩 ↗</span></a>
+        </div>
+        <div class="invite" aria-label="来找我聊一聊">
+          <p>你也有自己的想法，希望能得到你的客户的互动？来找我聊一聊</p>
+          <form action="https://buttondown.com/api/emails/embed-subscribe/skyeisrich" method="post" target="popupwindow"
+            onsubmit="window.open('https://buttondown.com/skyeisrich','popupwindow')">
+            <input type="email" name="email" required placeholder="你的邮箱地址" aria-label="邮箱地址">
+            <button type="submit">提交</button>
+          </form>
         </div>
         <a class="work" href="https://github.com/Skyeisrich106613/x-liusu-monitor" target="_blank" rel="noopener">
           <div class="idx">02</div>
