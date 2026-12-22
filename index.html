@@ -69,6 +69,13 @@
   .work .go{font-size:14px;color:var(--stone);white-space:nowrap;padding-top:4px;border-bottom:1px solid transparent}
   a.work:hover h3{color:var(--accent)}
   a.work:hover .go{color:var(--accent);border-color:var(--accent)}
+  .plays{margin:22px 0 0 74px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2)}
+  .plays .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--accent);margin:0 0 4px}
+  .plays a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px dashed var(--line)}
+  .plays a:first-of-type{border-top:0}
+  .plays .pn{font-size:15.5px}
+  .plays .pg{font-size:13.5px;color:var(--stone);white-space:nowrap}
+  .plays a:hover .pn,.plays a:hover .pg{color:var(--accent)}
   .writing a.row{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:baseline;padding:20px 0;border-top:1px solid var(--line)}
   .writing a.row:first-child{border-top:0;padding-top:0}
   .writing a.row:last-child{padding-bottom:0}
@@ -98,6 +105,8 @@
     .writing .src{display:none}
     .links{grid-template-columns:1fr}
     .links a:nth-child(2){border-top:1px solid var(--line);padding-top:20px}
+    .plays{margin-left:48px;padding:12px 14px}
+    .plays a{flex-direction:column;gap:0}
     footer{flex-direction:column;gap:6px;padding:32px 0 44px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -144,6 +153,12 @@
           </div>
           <div class="go">GitHub ↗</div>
         </a>
+        <div class="plays" aria-label="在线试玩">
+          <p class="lbl">在线试玩 · ONLINE PLAY</p>
+          <a href="https://playmyai.com/g/kizcrft9" target="_blank" rel="noopener"><span class="pn">《方块大爆炸》</span><span class="pg">PlayMyAI ↗</span></a>
+          <a href="https://www.bilibili.com/toy/YU3jryDEg1sy7V67/index.html" target="_blank" rel="noopener"><span class="pn">「中国胃人格鉴定局」</span><span class="pg">哔哩哔哩 ↗</span></a>
+          <a href="https://www.bilibili.com/toy/Skye-is-rich/index.html" target="_blank" rel="noopener"><span class="pn">「测一测你的灵魂适配什么样的野生动物」</span><span class="pg">哔哩哔哩 ↗</span></a>
+        </div>
         <a class="work" href="https://github.com/Skyeisrich106613/x-liusu-monitor" target="_blank" rel="noopener">
           <div class="idx">02</div>
           <div>
