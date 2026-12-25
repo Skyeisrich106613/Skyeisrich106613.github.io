@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>圣诞方块大爆炸</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e8f1ea;
+        --bg-2: #f8fbf5;
+        --panel: #ffffff;
+        --panel-2: #eef5ee;
+        --ink: #17352a;
+        --muted: #5d7669;
+        --line: #cfdfd3;
+        --frame: #1d4d38;
+        --frame-2: #27654a;
+        --cell: #f3faf4;
+        --cell-alt: #e4f0e7;
+        --gold: #c98a1e;
+        --gold-bright: #e7b34a;
+        --red: #c2433d;
+        --red-dark: #a93430;
+        --green: #2e8b5c;
+        --shadow: 0 14px 34px rgba(23, 53, 42, 0.16);
+        --board-size: min(94vw, 480px, 54dvh);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a1f16;
+          --bg-2: #0f2a1f;
+          --panel: #143327;
+          --panel-2: #183c2d;
+          --ink: #f1f7ee;
+          --muted: #a9c2b2;
+          --line: #26513d;
+          --frame: #07180f;
+          --frame-2: #0d2a1c;
+          --cell: #173a2b;
+          --cell-alt: #1b4231;
+          --gold: #e7b34a;
+          --shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100dvh;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(120% 70% at 50% -10%, var(--bg-2) 0%, var(--bg) 58%);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        touch-action: manipulation;
+      }
+      button { font: inherit; color: inherit; cursor: pointer; min-height: 2.25rem; }
+      button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+
+      #snowCanvas {
+        position: fixed; inset: 0; width: 100%; height: 100%;
+        pointer-events: none; z-index: 30;
+      }
+      .wrap {
+        position: relative; z-index: 1;
+        max-width: 560px; margin: 0 auto;
+        padding: 0 14px 22px;
+        display: flex; flex-direction: column; align-items: center;
+      }
+      .lights { width: 100vw; max-width: 720px; height: 30px; display: block; margin-bottom: 2px; }
+      .bulb { animation: twinkle 1.8s ease-in-out infinite alternate; }
+      .bulb:nth-child(odd) { animation-delay: 0.6s; }
+      @keyframes twinkle { from { opacity: 0.45; } to { opacity: 1; } }
+
+      header { text-align: center; margin: 2px 0 10px; }
+      h1 {
+        margin: 0; font-size: clamp(26px, 7vw, 34px); letter-spacing: 0.04em;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+      }
+      h1 .tree { width: 30px; height: 34px; flex: none; }
+      header p { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+      header p strong { color: var(--ink); font-weight: 600; }
+
+      .score-row {
+        width: var(--board-size); max-width: 100%;
+        display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: stretch;
+      }
+      .score-card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+        padding: 8px 14px 9px; text-align: center;
+        box-shadow: 0 4px 14px rgba(23, 53, 42, 0.07);
+      }
+      .score-card .label { font-size: 12px; color: var(--muted); letter-spacing: 0.14em; }
+      .score-card .value {
+        font-size: 28px; font-weight: 800; line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .score-card.best .value { color: var(--gold); }
+      .score-card .value.bump { animation: bump 0.35s ease; }
+      @keyframes bump { 40% { transform: scale(1.22); } }
+      #restartBtn {
+        border: 1px solid var(--line); background: var(--panel); border-radius: 16px;
+        padding: 0 16px; font-weight: 700; font-size: 15px;
+        display: flex; align-items: center; gap: 7px;
+        box-shadow: 0 4px 14px rgba(23, 53, 42, 0.07);
+      }
+      #restartBtn:active { transform: scale(0.97); }
+      #restartBtn svg { width: 17px; height: 17px; }
+
+      .toast-zone { height: 42px; display: flex; align-items: center; justify-content: center; }
+      #toast {
+        font-size: 14.5px; font-weight: 600; text-align: center;
+        padding: 7px 16px; border-radius: 999px;
+        background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+        transition: background 0.2s, color 0.2s, border-color 0.2s;
+        max-width: 94vw;
+      }
+      #toast.warn { background: #fbeae8; border-color: #eec3bf; color: #93302c; }
+      @media (prefers-color-scheme: dark) {
+        #toast.warn { background: #4a2320; border-color: #7a3a35; color: #f3c4c0; }
+      }
+      #toast.good { background: #e6f3e4; border-color: #bcdcc0; color: #1e5c3a; }
+      @media (prefers-color-scheme: dark) {
+        #toast.good { background: #173d28; border-color: #2c6b45; color: #bfe6cc; }
+      }
+
+      .board-wrap { position: relative; }
+      .board-wrap.shake { animation: shake 0.38s ease; }
+      @keyframes shake {
+        20% { transform: translateX(-6px); } 40% { transform: translateX(6px); }
+        60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
+      }
+      #board {
+        width: var(--board-size); height: var(--board-size);
+        display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+        gap: clamp(3px, 1vw, 5px);
+        padding: clamp(7px, 2vw, 10px);
+        background: linear-gradient(160deg, var(--frame-2), var(--frame));
+        border-radius: 20px;
+        box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.14);
+      }
+      .cell {
+        min-height: 0; border: 0; padding: 0; position: relative;
+        border-radius: 22%;
+        background: var(--cell);
+        box-shadow: inset 0 2px 5px rgba(23, 53, 42, 0.14);
+        transition: background 0.12s, transform 0.12s, opacity 0.12s;
+      }
+      .cell.alt { background: var(--cell-alt); }
+      .cell.filled { box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18), inset 0 2px 0 rgba(255,255,255,0.35), 0 2px 5px rgba(0,0,0,0.18); }
+      .cell.filled::after, .mini::after {
+        content: ""; position: absolute; left: 18%; top: 14%;
+        width: 22%; height: 22%; border-radius: 50%;
+        background: rgba(255,255,255,0.5);
+      }
+      .c0 { background: linear-gradient(150deg, #d95b52, #b83a35) !important; }
+      .c1 { background: linear-gradient(150deg, #3da873, #247a4e) !important; }
+      .c2 { background: linear-gradient(150deg, #edb84f, #cf9426) !important; }
+      .c3 { background: linear-gradient(150deg, #7db6d4, #4d8db3) !important; }
+      .cell.just-placed { animation: pop 0.28s ease; }
+      @keyframes pop { 0% { transform: scale(0.55); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+      .cell.preview-ok { opacity: 0.62; outline: 2px dashed rgba(255,255,255,0.85); outline-offset: -3px; }
+      .cell.preview-bad, .cell.invalid-flash {
+        background: repeating-linear-gradient(45deg, #d95b52 0 6px, #b83a35 6px 12px) !important;
+        opacity: 0.85;
+      }
+      .cell.clearing { animation: clearing 0.42s ease forwards; z-index: 2; }
+      @keyframes clearing {
+        30% { transform: scale(1.14); filter: brightness(1.55) saturate(1.2); }
+        100% { transform: scale(0.2); opacity: 0; filter: brightness(1.9); }
+      }
+      .score-float {
+        position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+        font-size: 40px; font-weight: 900; color: var(--gold-bright);
+        text-shadow: 0 2px 0 rgba(0,0,0,0.25), 0 0 22px rgba(231,179,74,0.65);
+        pointer-events: none; z-index: 5;
+        animation: floatUp 0.95s ease forwards;
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      @keyframes floatUp {
+        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); }
+        25% { opacity: 1; transform: translate(-50%, -55%) scale(1.08); }
+        100% { opacity: 0; transform: translate(-50%, -130%) scale(1); }
+      }
+
+      .tray-label { margin: 14px 0 8px; font-size: 13px; color: var(--muted); letter-spacing: 0.1em; }
+      #tray {
+        width: var(--board-size); max-width: 100%;
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      }
+      .slot {
+        min-height: 104px; border-radius: 18px; padding: 10px 6px 8px;
+        background: var(--panel); border: 2px solid var(--line);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+        box-shadow: 0 4px 14px rgba(23, 53, 42, 0.07);
+      }
+      .slot:active { transform: scale(0.98); }
+      .slot.selected {
+        border-color: var(--gold-bright); transform: translateY(-4px);
+        box-shadow: 0 10px 22px rgba(201, 138, 30, 0.3);
+      }
+      .slot.used { border-style: dashed; background: var(--panel-2); box-shadow: none; cursor: default; }
+      .slot.unfit { opacity: 0.45; }
+      .slot.new { animation: slotIn 0.4s ease backwards; }
+      .slot.new:nth-child(2) { animation-delay: 0.07s; }
+      .slot.new:nth-child(3) { animation-delay: 0.14s; }
+      @keyframes slotIn { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
+      .slot .shape { display: grid; gap: 3px; justify-content: center; }
+      .mini { position: relative; border-radius: 24%; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.35); }
+      .slot .tag { font-size: 11.5px; color: var(--muted); min-height: 15px; }
+      .slot.selected .tag { color: var(--gold); font-weight: 700; }
+      .slot .used-mark { font-size: 22px; color: var(--muted); opacity: 0.55; line-height: 1; }
+
+      .howto {
+        margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center;
+        color: var(--muted); font-size: 13.5px;
+      }
+      .howto span { display: inline-flex; align-items: center; gap: 6px; }
+      .howto i {
+        font-style: normal; width: 19px; height: 19px; border-radius: 50%; flex: none;
+        background: var(--red); color: #fff; font-size: 12px; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .howto span:nth-child(2) i { background: var(--green); }
+      .howto span:nth-child(3) i { background: var(--gold); }
+
+      #endBar {
+        display: none; margin-top: 16px; width: var(--board-size); max-width: 100%;
+        gap: 10px;
+      }
+      #endBar.show { display: grid; grid-template-columns: 1fr 1fr; }
+
+      .btn {
+        border-radius: 999px; border: 0; padding: 12px 20px;
+        font-size: 16px; font-weight: 800; min-height: 48px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn-primary { background: linear-gradient(160deg, #d95b52, var(--red-dark)); color: #fff; box-shadow: 0 8px 20px rgba(194, 67, 61, 0.35); }
+      .btn-green { background: linear-gradient(160deg, #3da873, #247a4e); color: #fff; box-shadow: 0 8px 20px rgba(46, 139, 92, 0.35); }
+      .btn-ghost { background: transparent; border: 1.5px solid var(--line); color: var(--muted); font-weight: 700; min-height: 44px; }
+
+      .overlay {
+        position: fixed; inset: 0; z-index: 40;
+        background: rgba(8, 26, 18, 0.58);
+        backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        display: none; align-items: center; justify-content: center;
+        padding: 20px 16px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .overlay.show { display: flex; }
+      .card {
+        background: var(--panel); color: var(--ink); border-radius: 26px;
+        width: 100%; max-width: 400px; padding: 26px 24px 22px; text-align: center;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+        animation: cardIn 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+        max-height: calc(100dvh - 48px); overflow-y: auto;
+      }
+      @keyframes cardIn { from { opacity: 0; transform: translateY(22px) scale(0.95); } }
+      .card .tree { width: 54px; height: 62px; }
+      .card h2 { margin: 8px 0 2px; font-size: 25px; }
+      .card .sub { margin: 0; color: var(--muted); font-size: 14px; }
+      .final-score { font-size: 58px; font-weight: 900; line-height: 1.1; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+      .final-unit { color: var(--muted); font-size: 13px; letter-spacing: 0.2em; }
+      .record-badge {
+        display: none; margin: 10px auto 0; width: fit-content;
+        background: #fdf3da; color: #96690f; border: 1px solid #eed9a4;
+        font-weight: 800; font-size: 13.5px; padding: 4px 14px; border-radius: 999px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .record-badge { background: #43350f; color: #f0cf7e; border-color: #6e5818; }
+      }
+      .record-badge.show { display: block; }
+      .stats { display: flex; justify-content: center; gap: 34px; margin: 16px 0 4px; }
+      .stats div b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; }
+      .stats div span { font-size: 12px; color: var(--muted); }
+      .share-preview {
+        margin: 16px 0 0; padding: 12px 14px; text-align: left;
+        background: var(--panel-2); border: 1px dashed var(--line); border-radius: 14px;
+        font-size: 13.5px; line-height: 1.65; white-space: pre-line; word-break: break-word;
+      }
+      #copyFallback {
+        display: none; width: 100%; margin-top: 10px; min-height: 84px;
+        border-radius: 12px; border: 1px solid var(--line); padding: 10px;
+        font: inherit; font-size: 13.5px; background: var(--panel-2); color: var(--ink);
+      }
+      .card .actions { display: grid; gap: 10px; margin-top: 16px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bulb, .cell.just-placed, .cell.clearing, .slot.new, .card,
+        .board-wrap.shake, .score-card .value.bump { animation: none !important; }
+        .score-float { animation-duration: 0.01s; }
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <div class="wrap">
+      <svg class="lights" viewBox="0 0 720 30" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 4 Q 90 26 180 8 T 360 8 T 540 8 T 720 4" fill="none" stroke="rgba(90,120,100,0.55)" stroke-width="1.6"/>
+        <g>
+          <circle class="bulb" cx="45" cy="14" r="5" fill="#d95b52"/>
+          <circle class="bulb" cx="105" cy="17" r="5" fill="#e7b34a"/>
+          <circle class="bulb" cx="165" cy="12" r="5" fill="#3da873"/>
+          <circle class="bulb" cx="225" cy="14" r="5" fill="#7db6d4"/>
+          <circle class="bulb" cx="285" cy="16" r="5" fill="#d95b52"/>
+          <circle class="bulb" cx="345" cy="12" r="5" fill="#e7b34a"/>
+          <circle class="bulb" cx="405" cy="12" r="5" fill="#3da873"/>
+          <circle class="bulb" cx="465" cy="15" r="5" fill="#d95b52"/>
+          <circle class="bulb" cx="525" cy="13" r="5" fill="#e7b34a"/>
+          <circle class="bulb" cx="585" cy="13" r="5" fill="#7db6d4"/>
+          <circle class="bulb" cx="645" cy="15" r="5" fill="#3da873"/>
+          <circle class="bulb" cx="700" cy="9" r="5" fill="#d95b52"/>
+        </g>
+      </svg>
+
+      <header>
+        <h1>
+          <svg class="tree" viewBox="0 0 60 68" aria-hidden="true">
+            <path d="M30 2 L40 16 H34 L46 30 H39 L52 46 H8 L21 30 H14 L26 16 H20 Z" fill="#2e8b5c"/>
+            <rect x="26" y="46" width="8" height="9" rx="1.5" fill="#8a5a33"/>
+            <path d="M30 0 l2.2 4.6 5 .7 -3.6 3.5 .9 5 -4.5 -2.4 -4.5 2.4 .9 -5 -3.6 -3.5 5 -.7 Z" fill="#e7b34a" transform="translate(0,-1) scale(0.9) translate(3.3,0)"/>
+            <circle cx="24" cy="26" r="3" fill="#d95b52"/>
+            <circle cx="37" cy="34" r="3" fill="#e7b34a"/>
+            <circle cx="27" cy="41" r="3" fill="#7db6d4"/>
+            <circle cx="41" cy="22" r="2.6" fill="#f3faf4"/>
+          </svg>
+          平安夜快乐
+        </h1>
+        <p><strong>《方块大爆炸 · Grid Pop》</strong>圣诞版<br />填满一整行或一整列，就能点亮彩带消除得分</p>
+      </header>
+
+      <div class="score-row">
+        <div class="score-card">
+          <div class="label">得分</div>
+          <div class="value" id="scoreVal">0</div>
+        </div>
+        <div class="score-card best">
+          <div class="label">最高分</div>
+          <div class="value" id="bestVal">0</div>
+        </div>
+        <button id="restartBtn" type="button" aria-label="重新开始">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/>
+          </svg>
+          重开
+        </button>
+      </div>
+
+      <div class="toast-zone">
+        <div id="toast" role="status" aria-live="polite">先选一个方块，再点棋盘放下</div>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <div id="board" role="grid" aria-label="8乘8棋盘"></div>
+      </div>
+
+      <div class="tray-label">— 选一个方块 —</div>
+      <div id="tray"></div>
+
+      <div id="endBar">
+        <button class="btn btn-primary" id="copyBtn2" type="button">复制战绩文案</button>
+        <button class="btn btn-green" id="againBtn2" type="button">再来一局</button>
+      </div>
+
+      <div class="howto">
+        <span><i>1</i>点选下方方块</span>
+        <span><i>2</i>点棋盘左上角位置放下</span>
+        <span><i>3</i>填满行 / 列消除</span>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+      <div class="card">
+        <svg class="tree" viewBox="0 0 60 68" aria-hidden="true">
+          <path d="M30 2 L40 16 H34 L46 30 H39 L52 46 H8 L21 30 H14 L26 16 H20 Z" fill="#2e8b5c"/>
+          <rect x="26" y="46" width="8" height="9" rx="1.5" fill="#8a5a33"/>
+          <circle cx="24" cy="26" r="3" fill="#d95b52"/>
+          <circle cx="37" cy="34" r="3" fill="#e7b34a"/>
+          <circle cx="27" cy="41" r="3" fill="#7db6d4"/>
+          <circle cx="41" cy="22" r="2.6" fill="#f3faf4"/>
+        </svg>
+        <h2 id="overTitle">没地方放啦</h2>
+        <p class="sub">这一局的圣诞方块都安顿好了</p>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="final-unit">分</div>
+        <div class="record-badge" id="recordBadge">★ 新纪录！</div>
+        <div class="stats">
+          <div><b id="statLines">0</b><span>消除行列</span></div>
+          <div><b id="statBest">0</b><span>最高分</span></div>
+        </div>
+        <p class="share-preview" id="sharePreview"></p>
+        <textarea id="copyFallback" readonly aria-label="战绩文案，可长按复制"></textarea>
+        <div class="actions">
+          <button class="btn btn-primary" id="copyBtn" type="button">一键复制战绩文案</button>
+          <button class="btn btn-green" id="againBtn" type="button">再来一局</button>
+          <button class="btn btn-ghost" id="viewBoardBtn" type="button">看看最后的棋盘</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var SIZE = 8;
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // ---- shapes: rows of "#" / ".", with draw weight ----
+        var SHAPE_DEFS = [
+          [["#"], 6],
+          [["##"], 8], [["#", "#"], 8],
+          [["###"], 7], [["#", "#", "#"], 7],
+          [["####"], 5], [["#", "#", "#", "#"], 5],
+          [["#####"], 3], [["#", "#", "#", "#", "#"], 3],
+          [["##", "##"], 9],
+          [["###", "###", "###"], 2],
+          [["###", "###"], 4], [["##", "##", "##"], 4],
+          [["#.", "##"], 4], [[".#", "##"], 4], [["##", "#."], 4], [["##", ".#"], 4],
+          [["#.", "#.", "##"], 3], [["###", "#.."], 3], [["##", ".#", ".#"], 3], [["..#", "###"], 3],
+          [[".#", ".#", "##"], 3], [["#..", "###"], 3], [["##", "#.", "#."], 3], [["###", "..#"], 3],
+          [["###", ".#."], 3], [[".#", "##", ".#"], 3], [[".#.", "###"], 3], [["#.", "##", "#."], 3],
+          [[".##", "##."], 2], [["#.", "##", ".#"], 2], [["##.", ".##"], 2], [[".#", "##", "#."], 2],
+          [["#..", "#..", "###"], 2], [["###", "#..", "#.."], 2],
+          [["###", "..#", "..#"], 2], [["..#", "..#", "###"], 2],
+          [[".#.", "###", ".#."], 2]
+        ];
+        var SHAPES = SHAPE_DEFS.map(function (def) {
+          var rows = def[0], cells = [];
+          rows.forEach(function (row, r) {
+            row.split("").forEach(function (ch, c) {
+              if (ch === "#") cells.push([r, c]);
+            });
+          });
+          return { cells: cells, w: rows[0].length, h: rows.length, weight: def[1] };
+        });
+        var TOTAL_WEIGHT = SHAPES.reduce(function (s, x) { return s + x.weight; }, 0);
+        var COLOR_NAMES = ["红色", "绿色", "金色", "冰蓝色"];
+
+        function randomShape() {
+          var roll = Math.random() * TOTAL_WEIGHT;
+          for (var i = 0; i < SHAPES.length; i++) {
+            roll -= SHAPES[i].weight;
+            if (roll <= 0) return SHAPES[i];
+          }
+          return SHAPES[0];
+        }
+
+        // ---- state ----
+        var board, tray, selected, score, best = 0, bestAtStart = 0;
+        var linesTotal, gameOver, locked, justPlaced, clearingSet, invalidSet;
+        var preview = null; // {r, c}
+        var clearTimer = null, overTimer = null, toastTimer = null;
+
+        var boardEl = document.getElementById("board");
+        var boardWrap = document.getElementById("boardWrap");
+        var trayEl = document.getElementById("tray");
+        var toastEl = document.getElementById("toast");
+        var scoreVal = document.getElementById("scoreVal");
+        var bestVal = document.getElementById("bestVal");
+        var overlay = document.getElementById("overlay");
+        var endBar = document.getElementById("endBar");
+        var cellEls = [];
+
+        // build board cells once
+        for (var r = 0; r < SIZE; r++) {
+          cellEls.push([]);
+          for (var c = 0; c < SIZE; c++) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cell" + ((r + c) % 2 ? " alt" : "");
+            btn.dataset.r = r;
+            btn.dataset.c = c;
+            btn.setAttribute("role", "gridcell");
+            btn.setAttribute("aria-label", "第" + (r + 1) + "行第" + (c + 1) + "列");
+            boardEl.appendChild(btn);
+            cellEls[r].push(btn);
+          }
+        }
+
+        function key(r, c) { return r * SIZE + c; }
+
+        function canPlace(shape, r, c) {
+          for (var i = 0; i < shape.cells.length; i++) {
+            var rr = r + shape.cells[i][0], cc = c + shape.cells[i][1];
+            if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) return false;
+            if (board[rr][cc] !== null) return false;
+          }
+          return true;
+        }
+        function fitsAnywhere(shape) {
+          for (var r = 0; r <= SIZE - shape.h; r++)
+            for (var c = 0; c <= SIZE - shape.w; c++)
+              if (canPlace(shape, r, c)) return true;
+          return false;
+        }
+
+        function newTray() {
+          tray = [0, 1, 2].map(function () {
+            return { shape: randomShape(), color: Math.floor(Math.random() * 4), used: false, fresh: true };
+          });
+          selected = null;
+        }
+
+        function toast(msg, kind, sticky) {
+          toastEl.textContent = msg;
+          toastEl.className = kind || "";
+          if (toastTimer) clearTimeout(toastTimer);
+          if (!sticky) {
+            toastTimer = setTimeout(function () {
+              if (!gameOver) {
+                toastEl.textContent = selected === null
+                  ? "先选一个方块，再点棋盘放下"
+                  : "已选好，点棋盘左上角位置放下";
+                toastEl.className = "";
+              }
+            }, 2600);
+          }
+        }
+
+        function vibrate(pattern) {
+          try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+        }
+
+        function renderScores(bump) {
+          scoreVal.textContent = score;
+          bestVal.textContent = best;
+          if (bump) {
+            scoreVal.classList.remove("bump");
+            void scoreVal.offsetWidth;
+            scoreVal.classList.add("bump");
+          }
+        }
+
+        function renderBoard() {
+          var previewCells = {};
+          var previewOk = false;
+          if (preview && selected !== null && tray[selected] && !tray[selected].used && !locked && !gameOver) {
+            var shape = tray[selected].shape;
+            previewOk = canPlace(shape, preview.r, preview.c);
+            shape.cells.forEach(function (cell) {
+              var rr = preview.r + cell[0], cc = preview.c + cell[1];
+              if (rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE) previewCells[key(rr, cc)] = true;
+            });
+          }
+          for (var r = 0; r < SIZE; r++) {
+            for (var c = 0; c < SIZE; c++) {
+              var el = cellEls[r][c];
+              var cls = "cell" + ((r + c) % 2 ? " alt" : "");
+              var v = board[r][c];
+              if (v !== null) cls += " filled c" + v;
+              var k = key(r, c);
+              if (justPlaced[k]) cls += " just-placed";
+              if (clearingSet[k]) cls += " clearing";
+              if (invalidSet[k]) cls += " invalid-flash";
+              else if (previewCells[k]) {
+                if (previewOk && v === null) cls += " filled c" + tray[selected].color + " preview-ok";
+                else if (!previewOk) cls += " preview-bad";
+              }
+              if (el.className !== cls) el.className = cls;
+            }
+          }
+        }
+
+        function renderTray() {
+          trayEl.innerHTML = "";
+          tray.forEach(function (item, idx) {
+            var slot = document.createElement("button");
+            slot.type = "button";
+            var fits = !item.used && fitsAnywhere(item.shape);
+            slot.className = "slot"
+              + (item.used ? " used" : "")
+              + (selected === idx ? " selected" : "")
+              + (!item.used && !fits && !gameOver ? " unfit" : "")
+              + (item.fresh ? " new" : "");
+            slot.dataset.idx = idx;
+            slot.setAttribute("aria-pressed", selected === idx ? "true" : "false");
+            slot.setAttribute("aria-label",
+              item.used ? "这个方块已经用掉了"
+                : COLOR_NAMES[item.color] + "方块，共" + item.shape.cells.length + "格"
+                  + (fits ? "" : "，暂时放不下"));
+            if (item.used) {
+              slot.innerHTML = '<div class="used-mark">✓</div><div class="tag">已用掉</div>';
+            } else {
+              var maxDim = Math.max(item.shape.w, item.shape.h);
+              var px = maxDim <= 2 ? 27 : maxDim === 3 ? 21 : maxDim === 4 ? 17 : 14;
+              var grid = document.createElement("div");
+              grid.className = "shape";
+              grid.style.gridTemplateColumns = "repeat(" + item.shape.w + ", " + px + "px)";
+              grid.style.gridTemplateRows = "repeat(" + item.shape.h + ", " + px + "px)";
+              var filled = {};
+              item.shape.cells.forEach(function (cell) { filled[cell[0] + "," + cell[1]] = true; });
+              for (var r = 0; r < item.shape.h; r++) {
+                for (var c = 0; c < item.shape.w; c++) {
+                  var d = document.createElement("div");
+                  if (filled[r + "," + c]) d.className = "mini c" + item.color;
+                  grid.appendChild(d);
+                }
+              }
+              slot.appendChild(grid);
+              var tag = document.createElement("div");
+              tag.className = "tag";
+              tag.textContent = selected === idx ? "已选中，点棋盘放下"
+                : (!fits && !gameOver ? "暂时放不下" : item.shape.cells.length + " 格");
+              slot.appendChild(tag);
+            }
+            trayEl.appendChild(slot);
+            item.fresh = false;
+          });
+        }
+
+        function render(bump) {
+          renderBoard();
+          renderTray();
+          renderScores(bump);
+        }
+
+        function addScore(points) {
+          score += points;
+          if (score > best) best = score;
+        }
+
+        function showScoreFloat(text) {
+          var el = document.createElement("div");
+          el.className = "score-float";
+          el.textContent = text;
+          boardWrap.appendChild(el);
+          setTimeout(function () { el.remove(); }, 1000);
+        }
+
+        function postMove() {
+          if (tray.every(function (t) { return t.used; })) {
+            newTray();
+            toast("新的一组方块来啦，继续！", "good");
+            render();
+          }
+          var anyLeft = tray.some(function (t) { return !t.used && fitsAnywhere(t.shape); });
+          if (!anyLeft) {
+            gameOver = true;
+            selected = null;
+            preview = null;
+            render();
+            toast("没地方放啦，这一局结束", "warn", true);
+            vibrate([60, 60, 120]);
+            burstConfetti(90, true);
+            overTimer = setTimeout(showGameOver, 750);
+          }
+        }
+
+        function tryPlace(r, c) {
+          if (gameOver || locked) return;
+          if (selected === null || !tray[selected] || tray[selected].used) {
+            toast("先点下方选一个方块，再点棋盘放下", "warn");
+            vibrate(25);
+            return;
+          }
+          var item = tray[selected];
+          if (!canPlace(item.shape, r, c)) {
+            invalidSet = {};
+            item.shape.cells.forEach(function (cell) {
+              var rr = r + cell[0], cc = c + cell[1];
+              if (rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE) invalidSet[key(rr, cc)] = true;
+            });
+            renderBoard();
+            boardWrap.classList.remove("shake");
+            void boardWrap.offsetWidth;
+            boardWrap.classList.add("shake");
+            toast("这里放不下，换个位置试试", "warn");
+            vibrate(40);
+            setTimeout(function () { invalidSet = {}; renderBoard(); }, 450);
+            return;
+          }
+
+          justPlaced = {};
+          item.shape.cells.forEach(function (cell) {
+            var rr = r + cell[0], cc = c + cell[1];
+            board[rr][cc] = item.color;
+            justPlaced[key(rr, cc)] = true;
+          });
+          item.used = true;
+          selected = null;
+          preview = null;
+          addScore(item.shape.cells.length);
+          vibrate(12);
+
+          // find full rows / columns
+          var fullRows = [], fullCols = [];
+          for (var i = 0; i < SIZE; i++) {
+            if (board[i].every(function (v) { return v !== null; })) fullRows.push(i);
+            var colFull = true;
+            for (var j = 0; j < SIZE; j++) if (board[j][i] === null) { colFull = false; break; }
+            if (colFull) fullCols.push(i);
+          }
+          var lineCount = fullRows.length + fullCols.length;
+
+          if (lineCount === 0) {
+            render(true);
+            toast("放好啦，再选一个方块", "");
+            postMove();
+            return;
+          }
+
+          // clear with celebration
+          clearingSet = {};
+          var clearCells = [];
+          fullRows.forEach(function (rr) {
+            for (var cc = 0; cc < SIZE; cc++) { clearingSet[key(rr, cc)] = true; clearCells.push([rr, cc]); }
+          });
+          fullCols.forEach(function (cc) {
+            for (var rr = 0; rr < SIZE; rr++) {
+              if (!clearingSet[key(rr, cc)]) { clearingSet[key(rr, cc)] = true; clearCells.push([rr, cc]); }
+            }
+          });
+          var bonus = lineCount * 10 + (lineCount - 1) * 10;
+          addScore(bonus);
+          linesTotal += lineCount;
+          locked = true;
+          render(true);
+          showScoreFloat("+" + bonus);
+          toast(lineCount > 1
+            ? "太棒了，一次消除 " + lineCount + " 条！+" + bonus + " 分"
+            : "消除一条！+" + bonus + " 分", "good");
+          vibrate([30, 40, 30]);
+          burstFromCells(clearCells, lineCount);
+
+          clearTimer = setTimeout(function () {
+            clearCells.forEach(function (cell) { board[cell[0]][cell[1]] = null; });
+            clearingSet = {};
+            justPlaced = {};
+            locked = false;
+            render();
+            postMove();
+          }, reducedMotion ? 60 : 440);
+        }
+
+        function shareText() {
+          return "🎄 平安夜玩了《方块大爆炸 · Grid Pop》，拿下 " + score + " 分，消除了 " + linesTotal + " 条行列！\n"
+            + "愿你平安夜快乐，圣诞顺遂，方块都恰好落进对的位置 ✨\n"
+            + "#GridPop #平安夜 #圣诞快乐";
+        }
+
+        function showGameOver() {
+          document.getElementById("finalScore").textContent = score;
+          document.getElementById("statLines").textContent = linesTotal;
+          document.getElementById("statBest").textContent = best;
+          document.getElementById("recordBadge").className =
+            "record-badge" + (bestAtStart > 0 && score > bestAtStart ? " show" : "");
+          document.getElementById("sharePreview").textContent = shareText();
+          var fb = document.getElementById("copyFallback");
+          fb.style.display = "none";
+          fb.value = "";
+          var copyBtn = document.getElementById("copyBtn");
+          copyBtn.textContent = "一键复制战绩文案";
+          overlay.classList.add("show");
+          copyBtn.focus();
+        }
+
+        function copyShare(btn) {
+          var text = shareText();
+          function done() {
+            if (btn) {
+              var old = btn.textContent;
+              btn.textContent = "已复制，去发 X 吧 ✓";
+              setTimeout(function () { btn.textContent = old; }, 2400);
+            }
+            toast("战绩文案已复制", "good");
+          }
+          function fallback() {
+            var fb = document.getElementById("copyFallback");
+            fb.value = text;
+            fb.style.display = "block";
+            fb.focus();
+            fb.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            if (ok) { fb.style.display = "none"; done(); }
+            else toast("长按选中上面的文案复制", "warn");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+        }
+
+        function startGame() {
+          if (clearTimer) clearTimeout(clearTimer);
+          if (overTimer) clearTimeout(overTimer);
+          board = [];
+          for (var r = 0; r < SIZE; r++) {
+            board.push([]);
+            for (var c = 0; c < SIZE; c++) board[r].push(null);
+          }
+          score = 0;
+          linesTotal = 0;
+          bestAtStart = best;
+          gameOver = false;
+          locked = false;
+          justPlaced = {};
+          clearingSet = {};
+          invalidSet = {};
+          preview = null;
+          newTray();
+          overlay.classList.remove("show");
+          endBar.classList.remove("show");
+          render();
+          toast("先选一个方块，再点棋盘放下", "", true);
+        }
+
+        // ---- events ----
+        trayEl.addEventListener("click", function (e) {
+          var slot = e.target.closest(".slot");
+          if (!slot || gameOver || locked) return;
+          var idx = Number(slot.dataset.idx);
+          if (tray[idx].used) {
+            toast("这个方块已经用掉啦，选剩下的吧", "warn");
+            return;
+          }
+          selected = selected === idx ? null : idx;
+          preview = null;
+          render();
+          toast(selected === null
+            ? "已取消选择，再选一个方块"
+            : "已选好，点棋盘左上角位置放下", "", true);
+        });
+
+        boardEl.addEventListener("click", function (e) {
+          var cell = e.target.closest(".cell");
+          if (!cell) return;
+          tryPlace(Number(cell.dataset.r), Number(cell.dataset.c));
+        });
+        boardEl.addEventListener("pointermove", function (e) {
+          var cell = e.target.closest(".cell");
+          if (!cell) return;
+          var r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+          if (!preview || preview.r !== r || preview.c !== c) {
+            preview = { r: r, c: c };
+            renderBoard();
+          }
+        });
+        boardEl.addEventListener("pointerdown", function (e) {
+          var cell = e.target.closest(".cell");
+          if (!cell) return;
+          preview = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
+          renderBoard();
+        });
+        boardEl.addEventListener("pointerleave", function () {
+          preview = null;
+          renderBoard();
+        });
+
+        document.getElementById("restartBtn").addEventListener("click", startGame);
+        document.getElementById("againBtn").addEventListener("click", startGame);
+        document.getElementById("againBtn2").addEventListener("click", startGame);
+        document.getElementById("copyBtn").addEventListener("click", function () { copyShare(this); });
+        document.getElementById("copyBtn2").addEventListener("click", function () { copyShare(this); });
+        document.getElementById("viewBoardBtn").addEventListener("click", function () {
+          overlay.classList.remove("show");
+          endBar.classList.add("show");
+          toast("这一局 " + score + " 分，复制战绩或再来一局", "", true);
+        });
+
+        // ---- snow + confetti canvas ----
+        var canvas = document.getElementById("snowCanvas");
+        var ctx = canvas.getContext("2d");
+        var W = 0, H = 0, flakes = [], particles = [];
+        var CONFETTI_COLORS = ["#d95b52", "#3da873", "#e7b34a", "#7db6d4", "#f6fbf4"];
+
+        function resizeCanvas() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth; H = window.innerHeight;
+          canvas.width = W * dpr; canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        if (!reducedMotion) {
+          for (var i = 0; i < 65; i++) {
+            flakes.push({
+              x: Math.random() * W, y: Math.random() * H,
+              r: 1.2 + Math.random() * 2.6,
+              vy: 0.35 + Math.random() * 0.85,
+              sway: Math.random() * Math.PI * 2,
+              swaySpeed: 0.008 + Math.random() * 0.02
+            });
+          }
+        }
+
+        function spawnParticle(x, y, spread) {
+          particles.push({
+            x: x, y: y,
+            vx: (Math.random() - 0.5) * spread,
+            vy: -(1.5 + Math.random() * 3.4),
+            w: 5 + Math.random() * 6,
+            h: 3 + Math.random() * 5,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.3,
+            color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+            round: Math.random() < 0.3,
+            life: 1,
+            decay: 0.008 + Math.random() * 0.01
+          });
+        }
+        function burstFromCells(cells, lineCount) {
+          if (reducedMotion) return;
+          var per = lineCount > 1 ? 7 : 5;
+          cells.forEach(function (cell) {
+            var rect = cellEls[cell[0]][cell[1]].getBoundingClientRect();
+            for (var i = 0; i < per; i++) {
+              spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2, 5.5);
+            }
+          });
+        }
+        function burstConfetti(count, fromTop) {
+          if (reducedMotion) return;
+          for (var i = 0; i < count; i++) {
+            spawnParticle(Math.random() * W, fromTop ? -10 - Math.random() * H * 0.25 : H * 0.35, 2.4);
+            particles[particles.length - 1].vy = 1 + Math.random() * 2.2;
+          }
+        }
+
+        function tick() {
+          ctx.clearRect(0, 0, W, H);
+          // ambient snow
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          flakes.forEach(function (f) {
+            f.sway += f.swaySpeed;
+            f.y += f.vy;
+            f.x += Math.sin(f.sway) * 0.45;
+            if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+            if (f.x > W + 6) f.x = -6;
+            if (f.x < -6) f.x = W + 6;
+            ctx.globalAlpha = 0.35 + (f.r / 4) * 0.55;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+          // confetti ribbons / snow burst
+          particles = particles.filter(function (p) { return p.life > 0 && p.y < H + 30; });
+          particles.forEach(function (p) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.085;
+            p.vx *= 0.99;
+            p.rot += p.vr;
+            p.life -= p.decay;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = Math.max(p.life, 0);
+            ctx.fillStyle = p.color;
+            if (p.round) {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            }
+            ctx.restore();
+          });
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+
+        startGame();
+      })();
+    </script>
+  </body>
+</html>
