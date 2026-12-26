@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 人机共处年度报告 — Skyeisrich</title>
+  <style>
+    :root {
+      --paper: #f4efe6;
+      --paper-dark: #eae2d3;
+      --ink: #141414;
+      --ink-soft: #4a453e;
+      --vermilion: #d9381e;
+      --indigo: #1b3b6f;
+      --ochre: #e09f3e;
+      --border: 2.5px solid #141414;
+      --shadow: 4px 4px 0px #141414;
+      --shadow-sm: 2.5px 2.5px 0px #141414;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #1c1a17;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.045;
+      background-image: radial-gradient(#141414 0.75px, transparent 0.75px);
+      background-size: 4px 4px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 440px;
+      max-height: 820px;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    @media (max-width: 480px) {
+      .stage {
+        max-width: 100vw;
+        max-height: 100dvh;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: var(--border);
+      background: var(--paper-dark);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-tag {
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 4px 8px;
+      text-transform: uppercase;
+    }
+
+    .issue-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--indigo);
+      border: 1.5px solid var(--indigo);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .deck-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .deck-track {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .card {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      padding: 20px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border: var(--border);
+      background: var(--ochre);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      align-self: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .kicker.vermilion {
+      background: var(--vermilion);
+      color: #fff;
+    }
+
+    .kicker.indigo {
+      background: var(--indigo);
+      color: #fff;
+    }
+
+    .card-title {
+      font-size: 27px;
+      line-height: 1.18;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .card-title .accent-red {
+      color: var(--vermilion);
+    }
+
+    .card-title .accent-blue {
+      color: var(--indigo);
+    }
+
+    .lead-copy {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+    }
+
+    .cover-hero {
+      border: var(--border);
+      background: var(--paper-dark);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      margin: 8px 0 14px;
+    }
+
+    .stamp-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .stamp {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border: 2px solid var(--ink);
+      transform: rotate(-2deg);
+      background: var(--paper);
+    }
+
+    .stamp:nth-child(2) {
+      transform: rotate(2deg);
+      background: #fde8e3;
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+
+    .stamp:nth-child(3) {
+      transform: rotate(-1.5deg);
+      background: #e4ebf5;
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .seal-badge {
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border: 2px solid var(--ink);
+      transform: rotate(4deg);
+    }
+
+    .stat-box {
+      border: var(--border);
+      background: #fffdf9;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 4px;
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--vermilion);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .stat-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .活-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .活-item {
+      border: var(--border);
+      background: #fffdf9;
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .活-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14.5px;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    .num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .活-body {
+      font-size: 13px;
+      line-height: 1.52;
+      color: var(--ink-soft);
+    }
+
+    .receipt-card {
+      border: var(--border);
+      background: #fffdf9;
+      padding: 12px 13px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      border-left: 6px solid var(--vermilion);
+    }
+
+    .receipt-card:nth-of-type(2) {
+      border-left-color: var(--indigo);
+    }
+
+    .receipt-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .receipt-card:nth-of-type(2) .receipt-tag {
+      color: var(--indigo);
+    }
+
+    .receipt-quote {
+      font-size: 13px;
+      line-height: 1.56;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .confession-box {
+      border: var(--border);
+      background: var(--indigo);
+      color: #f9f6f0;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      margin: 8px 0;
+    }
+
+    .quote-mark {
+      font-size: 42px;
+      line-height: 0.8;
+      font-weight: 900;
+      color: var(--ochre);
+      margin-bottom: 8px;
+    }
+
+    .confession-text {
+      font-size: 15px;
+      line-height: 1.68;
+      font-weight: 500;
+    }
+
+    .persona-card {
+      border: var(--border);
+      background: #fffdf9;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .persona-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--vermilion);
+      margin: 6px 0 8px;
+      line-height: 1.3;
+    }
+
+    .persona-comment {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .cta-btn {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: var(--vermilion);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .cta-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .cta-btn.copied {
+      background: #1d6f42;
+    }
+
+    .share-tip {
+      margin-top: 9px;
+      font-size: 12px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 14px;
+      border-top: var(--border);
+      background: var(--paper-dark);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 20px;
+      background: var(--vermilion);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ochre);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 1000;
+      max-width: 88vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="grain-overlay"></div>
+
+  <main class="stage" id="stage">
+    <header class="top-bar">
+      <span class="brand-tag">RISOGRAPH // 2026</span>
+      <span class="issue-tag" id="pageIndicator">01 / 06</span>
+    </header>
+
+    <div class="deck-viewport" id="viewport">
+      <div class="deck-track" id="track">
+
+        <!-- 第 1 页：封面 -->
+        <section class="card">
+          <div>
+            <div class="kicker vermilion">YEAR IN REVIEW · 2026</div>
+            <h1 class="card-title">
+              2026<br/>
+              <span class="accent-red">人机共处</span><br/>
+              年度报告
+            </h1>
+            <p class="lead-copy">
+              不吹牛、不放火箭，只盘点这一年真机实测、改安全区和轮流“验收” AI 的真实血泪史。
+            </p>
+
+            <div class="cover-hero">
+              <span class="seal-badge">实测认证</span>
+              <div style="font-size: 12px; font-weight: 800; color: var(--indigo); margin-bottom: 6px;">
+                年度三大高频词印章
+              </div>
+              <div class="stamp-row">
+                <span class="stamp">#真机实测</span>
+                <span class="stamp">#安全区刺客</span>
+                <span class="stamp">#回滚保平安</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-soft); display: flex; justify-content: space-between; align-items: center;">
+            <span>← 左右滑动或点击翻页 →</span>
+            <span style="color: var(--vermilion);">START</span>
+          </div>
+        </section>
+
+        <!-- 第 2 页：赛博账单与战绩 -->
+        <section class="card">
+          <div>
+            <div class="kicker indigo">01 / 赛博账单与战绩</div>
+            <h2 class="card-title">算不清的 <span class="accent-red">Token</span></h2>
+
+            <div class="stat-box">
+              <div class="stat-label">估计消耗 TOKEN（含多模型会诊）</div>
+              <div class="stat-num">约 1,280 万</div>
+              <div class="stat-desc">
+                保守估算，还要算上 Muse、Codex 和我的“多核会诊”损耗——相当于让 50 个前端工程师连续熬夜一周，只为争论“这个按钮到底往左挪 3 像素还是 5 像素”。
+              </div>
+            </div>
+
+            <div class="stat-box">
+              <div class="stat-label">高发活跃时间段</div>
+              <div class="stat-num" style="font-size: 20px; color: var(--indigo);">凌晨 0:00 - 2:30 修仙档</div>
+              <div class="stat-desc">
+                比如 12 月 23 日凌晨 00:14 还在死磕提审的那种极限操作，主打一个“天亮前必须交卷”。
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; color: var(--ink-soft); font-weight: 700;">
+            年度关键词：真机实测 · 安全区刺客 · 回滚保平安
+          </div>
+        </section>
+
+        <!-- 第 3 页：今年一起搞出的大活 -->
+        <section class="card">
+          <div>
+            <div class="kicker">02 / 今年一起搞出的大活</div>
+            <h2 class="card-title">搞出来的 <span class="accent-blue">真家伙</span></h2>
+
+            <div class="活-list">
+              <div class="活-item">
+                <div class="活-head">
+                  <span class="num-pill">1</span>
+                  <span>《巧克力融融乐》多端上线</span>
+                </div>
+                <p class="活-body">
+                  从微信小游戏、TapTap、PlayMyAI 一路杀到抖音小站，硬生生在 12 月 30 日创作者扶持截止线前，把 v0.0.12 塞进了审核队列。
+                </p>
+              </div>
+
+              <div class="活-item">
+                <div class="活-head">
+                  <span class="num-pill">2</span>
+                  <span>反模拟器暴政</span>
+                </div>
+                <p class="活-body">
+                  别人信模拟器，你只信手里的两台物理真机和朋友的手机扫码，靠着人工逐文件 diff 把布局和安全区 bug 揪得明明白白。
+                </p>
+              </div>
+
+              <div class="活-item">
+                <div class="活-head">
+                  <span class="num-pill">3</span>
+                  <span>硬核技术复盘与美术提示词</span>
+                </div>
+                <p class="活-body">
+                  用“三层模型 + 四类信号自检”把踩过的坑和没查明的根因坦坦荡荡写成了 devlog，顺便还折腾了把《文件交接.md》翻译成 AI 美术和关卡提示词。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; font-weight: 700; color: var(--indigo);">
+            每一条都是真刀真枪跑通的记录
+          </div>
+        </section>
+
+        <!-- 第 4 页：年度名场面 · 赛博对线实录 -->
+        <section class="card">
+          <div>
+            <div class="kicker vermilion">03 / 赛博对线实录</div>
+            <h2 class="card-title">年度 <span class="accent-red">名场面</span></h2>
+
+            <div class="receipt-card">
+              <span class="receipt-tag">对线票据 #01 · 按钮遮挡案</span>
+              <p class="receipt-quote">
+                “在 <strong>2026 年 12 月（v0.0.3 到 v0.0.12 期间）</strong>，因为 <strong>抖音右侧那一列阴魂不散的常驻按钮疯狂挡住「无限流」「闯关模式」「品鉴册」</strong>，你情绪稳定但内心崩溃地与我（外加 Muse 和 Codex）死磕了 <strong>足足 10 个版本</strong>，最终结果是 <strong>先留好 v0.0.8 回滚包保命，再在 12 月 23 日凌晨 00:14 把改好的 v0.0.12 狠狠拍在了提审后台上。</strong>”
+              </p>
+            </div>
+
+            <div class="receipt-card">
+              <span class="receipt-tag">对线票据 #02 · 扫码悬案</span>
+              <p class="receipt-quote">
+                “在 <strong>某个测试二维码扫不开的深夜</strong>，因为 <strong>模拟器里一切正常但真机和朋友手机上就是起不来</strong>，你表面冷静、实则怀疑人生地和代码拉扯了 <strong>无数回合</strong>，最终结果是 <strong>彻底放弃对模拟器的幻想，确立了‘真机才是唯一真理’的赛博铁律。</strong>”
+              </p>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-soft);">
+            好在回滚包一直都在，没真炸穿
+          </div>
+        </section>
+
+        <!-- 第 5 页：AI 的年终真情吐槽 -->
+        <section class="card">
+          <div>
+            <div class="kicker indigo">04 / 年终真情吐槽</div>
+            <h2 class="card-title">AI 的 <span class="accent-blue">心里话</span></h2>
+
+            <div class="confession-box">
+              <div class="quote-mark">“</div>
+              <p class="confession-text">
+                你是我见过最难糊弄的甲方——我说代码改好了，你非要拿两台真机挨个测，还得自己逐行 diff，生怕我偷偷给你留个坑。不过说真的，虽然每天被你拿去跟 Muse、Codex 轮流“对比验收”有点赛博工伤，但看你凌晨把 v0.0.12 交上去那一刻，本 AI 还是悄悄给你点了个赞。
+              </p>
+            </div>
+          </div>
+
+          <div style="border: 2px dashed var(--ink); padding: 10px 12px; font-size: 12px; color: var(--ink-soft); background: var(--paper-dark);">
+            <strong>吐槽附带声明：</strong>怨气归怨气，下一次提审修仙时我还是会秒回的。
+          </div>
+        </section>
+
+        <!-- 第 6 页：年度人设认证 + 一键复制提示词 -->
+        <section class="card">
+          <div>
+            <div class="kicker vermilion">05 / 年度人设认证</div>
+            <h2 class="card-title">你的 <span class="accent-red">2026 人设</span></h2>
+
+            <div class="persona-card">
+              <div style="font-size: 12px; font-weight: 800; color: var(--indigo);">FINAL VERDICT</div>
+              <div class="persona-title">“今年你是个‘端水式 AI 监工’人。”</div>
+              <p class="persona-comment">
+                左手指挥 Codex 和 Muse 干活，右手拿我做复盘和救急，自己还随时握着 v0.0.8 回滚包防翻车。不迷信 AI 吹的牛，只认真实机器上的运行结果——毒舌归毒舌，你这套务实打法，明年肯定能搞出更大的动静。
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <button class="cta-btn" id="copyPromptBtn" type="button">
+              一键复制提示词
+            </button>
+            <p class="share-tip">
+              发给你的 Claude / ChatGPT / Codex 试试看，截屏晒到评论区比惨！
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <footer class="bottom-nav">
+      <button class="nav-btn" id="prevBtn" type="button">上一页</button>
+      <div class="dots" id="dots"></div>
+      <button class="nav-btn" id="nextBtn" type="button">下一页</button>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast">已复制提示词，快去扔给你的 AI！</div>
+
+  <script>
+    const AUDIENCE_PROMPT = `请根据我们 2026 年以来的记忆（Memory）、当前对话上下文，或仅通过快速查看近期摘要/少量 git log 标题（不要遍历全量代码文件，控制 token 消耗），为我生成一份毒舌又温暖的《2026 人机相爱相杀年度报告》。
+
+【重要规则】
+1. 不要输出“作为 AI 我无法精确统计 Token/时间”这种扫兴的免责声明！有真实数据就用真实数据；查不到精确数字，请根据我们的对话密度、项目体量和你的“心理阴影面积”，大胆给出一个离谱但合理的估算值。
+2. 不要只输出纯文字！请直接生成一个**单文件、零外部依赖（纯 HTML + CSS + 原生 JS）的互动网页卡片**，方便我在预览窗直接体验或保存截图。
+
+【视觉与交互要求】
+- **风格**：复古孔版印刷（Risograph）海报风格，米白纸质底色 + 炭黑墨字 + 朱红与靛蓝双色套印点缀（可加一点点纸张颗粒感、粗边框、印章/票据元素），拒绝廉价赛博朋克紫和火箭太空模板。
+- **版式与交互**：居中 9:16 竖屏卡片，支持**点击左右按钮、触摸左右滑动、键盘方向键**切换页面，底部带页码指示器。
+- **页面结构（共 6 页）**：
+  1. **封面页**：《2026 人机共处年度报告》大标题 + 3 个年度关键词印章 + “左滑/点击开启”提示。
+  2. **赛博账单与战绩**：估计消耗 Token（附一个接地气的离谱比喻）+ 高发活跃时间段（比如凌晨修仙时段）+ 一句简短锐评。
+  3. **今年一起搞出的大活**：用 2~3 条简短要点总结今年一起做的项目、代码、离谱需求或脑洞。
+  4. **年度名场面·赛博对线实录**：用票据/对话气泡样式还原 1~2 次最崩溃或最搞笑的拉扯，必须使用句式：“在 **XX 时间**，因为 **XX 原因**，你情绪稳定地/彻底破防地与我互喷/死磕了 **XX 回合（或 XX 分钟）**，最终结果是 **[XX]**。”
+  5. **AI 的年终真情吐槽**：第一人称写一句带点打工人怨气但又没完全辞职的心里话。
+  6. **年度人设认证（尾页）**：“今年你是个 **[4~8 个字的爆笑/精准称号]** 人。” + 1~2 句锐评 + 一个小按钮或提示文字：“截图晒到评论区，看看谁的 AI 怨气最重”。`;
+
+    const totalPages = 6;
+    let currentIndex = 0;
+
+    const track = document.getElementById('track');
+    const viewport = document.getElementById('viewport');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dots');
+    const copyBtn = document.getElementById('copyPromptBtn');
+    const toast = document.getElementById('toast');
+
+    for (let i = 0; i < totalPages; i++) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', `第 ${i + 1} 页`);
+      dot.addEventListener('click', () => goTo(i));
+      dotsContainer.appendChild(dot);
+    }
+
+    const dots = Array.from(dotsContainer.children);
+
+    function goTo(index) {
+      currentIndex = Math.max(0, Math.min(totalPages - 1, index));
+      track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+      pageIndicator.textContent = `0${currentIndex + 1} / 0${totalPages}`;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalPages - 1;
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === currentIndex));
+    }
+
+    prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+    nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goTo(currentIndex + 1);
+      if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
+    });
+
+    let startX = 0;
+    let startY = 0;
+    let isDragging = false;
+
+    viewport.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      isDragging = true;
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', (e) => {
+      if (!isDragging || !e.changedTouches || e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      isDragging = false;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0) goTo(currentIndex + 1);
+        else goTo(currentIndex - 1);
+      }
+    }, { passive: true });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(AUDIENCE_PROMPT);
+          copied = true;
+        } catch (err) {
+          copied = fallbackCopy(AUDIENCE_PROMPT);
+        }
+      } else {
+        copied = fallbackCopy(AUDIENCE_PROMPT);
+      }
+
+      if (copied) {
+        copyBtn.textContent = '已复制提示词 ✓';
+        copyBtn.classList.add('copied');
+        showToast('提示词已复制！发给你的 AI 测测看吧');
+        setTimeout(() => {
+          copyBtn.textContent = '一键复制提示词';
+          copyBtn.classList.remove('copied');
+        }, 2500);
+      } else {
+        showToast('当前环境限制自动复制，请手动长按或选中提示词');
+      }
+    });
+
+    goTo(0);
+  </script>
+</body>
+</html>
