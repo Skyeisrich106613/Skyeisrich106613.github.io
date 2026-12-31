@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#feb5d8">
+<title>巧克力融融乐 · 30 关</title>
+<link rel="icon" href="./tile0.webp">
+<link rel="stylesheet" href="choco-217006fe28.css">
+<link rel="preload" href="./logo.webp" as="image">
+
+</head>
+<body class="welcome">
+<a id="leavePlay" href="../index.html#gallery" style="position:fixed;left:12px;top:12px;z-index:20;padding:.4rem .7rem;border-radius:999px;background:#fff9;color:#3a2158;text-decoration:none;font:600 14px/1 sans-serif">回展厅</a>
+<script>
+  if (matchMedia('(max-width:899px), (orientation:portrait) and (max-width:980px)').matches) {
+    const leave = document.getElementById('leavePlay');
+    leave.href = '../index.html#home';
+    leave.textContent = '回首页';
+  }
+</script>
+<svg class="symbols" aria-hidden="true">
+<defs>
+ <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#ffffea"/><stop offset="1" stop-color="#ffecce"/></linearGradient>
+ <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fff19e"/><stop offset=".48" stop-color="#ffcf2a"/><stop offset="1" stop-color="#ff9316"/></linearGradient>
+ <symbol viewBox="0 0 32 32" id="star"><path d="M14 3 Q16 0 18 3L21.4 10 29 11 Q32 11.7 30 15L24.5 20 25.7 28Q25.5 31 22 29L16 25.6 9 29Q6 30 6.5 27L7.5 20 2 15Q0 12 3 11L10.4 10Z" fill="url(#gold)" stroke="#c96122" stroke-width="1.5"/><path d="M16 5L12.5 12 6 13" stroke="white" stroke-width="2.3" fill="none"/></symbol>
+ <symbol viewBox="0 0 32 32" id="trophy"><path d="M9 6H2Q2 17 13 18M23 6H30Q30 17 19 18" fill="none" stroke="#f59c14" stroke-width="3.8"/><path d="M7 3H25Q26 16 18 20V24L24 26V29H8V26L14 24V20Q6 16 7 3Z" stroke-width="1.5" stroke="#c46820" fill="url(#gold)"/><path d="M8 5H22M11 8Q11 14 14 15" stroke="#fffdc2" stroke-width="2.6" fill="none"/></symbol>
+ <symbol id="speaker" viewBox="0 0 32 32"><path d="M3 11H9L15 5Q18 3 18 6V26Q18 29 15 27L9 21H3Z"/><path d="M22 11Q26 16 22 21M26 6Q34 16 26 26" class="stroke"/></symbol>
+ <symbol id="silent" viewBox="0 0 32 32"><path d="M3 11H9L15 5Q18 3 18 6V26Q18 29 15 27L9 21H3Z"/><path d="M22 12L30 20M30 12L22 20" class="stroke"/></symbol>
+ <symbol id="help" viewBox="0 0 32 32"><path class="stroke" style="stroke-width:5" d="M8 10C8 1 24 1 24 10C24 16 16 15 16 20"/><circle cx="16" cy="27" r="3"/></symbol>
+ <symbol id="pause" viewBox="0 0 32 32"><rect x="6" y="4" width="7" height="24" rx="2.8"/><rect x="19" y="4" width="7" height="24" rx="2.8"/></symbol>
+ <symbol id="infinity" viewBox="0 0 32 32"><path d="M16 16C12 10 10 8 7 8C0 8 0 24 7 24C13 24 19 8 25 8C32 8 32 24 25 24C22 24 20 22 16 16Z" class="stroke" style="stroke-width:4.5"/></symbol>
+ <symbol id="flag" viewBox="0 0 32 32"><path d="M6 29V4" class="stroke"/><path d="M6 6C16 -1 17 10 28 4V18C18 24 15 13 6 19Z"/></symbol>
+ <symbol id="undo" viewBox="0 0 32 32"><path d="M14 3L2 14 14 25V18Q26 15 28 28Q34 10 14 10Z"/></symbol>
+ <symbol id="hint" viewBox="0 0 32 32"><path d="M12 22C12 19 6 16 6 11A10 10 0 1 1 26 11C26 16 20 19 20 22Z"/><path d="M12.5 26H19.5M15 30H17" class="stroke"/><path d="M11 11Q11 7 15 6" stroke="#ffbc2e" stroke-width="2.6" fill="none"/></symbol>
+ <symbol id="reset" viewBox="0 0 32 32"><path d="M26 15A11 11 0 1 1 18 5" class="stroke" style="stroke-width:4.8"/><path d="M27 2V13L16 10Z"/></symbol>
+ <symbol id="select" viewBox="0 0 32 32"><rect x="2" y="2" width="12" height="12" rx="3"/><rect x="18" y="2" width="12" height="12" rx="3"/><rect x="2" y="18" width="12" height="12" rx="3"/><rect x="18" y="18" width="12" height="12" rx="3"/></symbol>
+ <symbol id="lock" viewBox="0 0 32 32"><path d="M9 16V10A7 7 0 1 1 23 10V16" class="stroke"/><rect x="4" y="13" width="24" height="17" rx="5"/></symbol>
+ <symbol id="close" viewBox="0 0 32 32"><path d="M6 6L26 26M26 6L6 26" class="stroke" style="stroke-width:6"/></symbol>
+ <symbol id="demoWand" viewBox="0 0 32 32"><path d="M3 26 17 12l4 4L7 30Z" stroke="#7c3aab" stroke-width="1.1"/><path d="m13 16 4-4 4 4-4 4zM21 0l2.2 7 6.8 2-6.8 2-2.2 6-2.3-6L12 9l6.7-2zM7 5l1.4 4.6L13 11l-4.6 1.5L7 17l-1.5-4.5L1 11l4.5-1.4zm18 12 1.7 5.2L32 24l-5.3 1.7L25 31l-1.7-5.3L18 24l5.3-1.8z" fill="url(#gold)"/></symbol>
+ <symbol id="demoPlay" viewBox="0 0 32 32"><path d="M6 5Q6 1 10 3L29 14Q32 16 29 18L10 29Q6 31 6 27Z"/></symbol>
+ <symbol id="demoStop" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="5"/></symbol>
+<symbol id="cloudToy" viewBox="0 0 32 32"><path d="M8 26C-2 26-2 12 6 11C8-1 25 0 26 12C35 14 33 26 25 26Z" stroke="#0983c4" stroke-width="1.4"/><path d="m10 17 4 4 8-9" stroke="white" fill="none" stroke-width="3.4" stroke-linecap="round"/></symbol></defs></svg>
+<div class="sky" aria-hidden="true"></div>
+<main id="app">
+  <div class="homeOnly logo"><img src="./logo.webp" alt="巧克力融融乐" draggable="false"></div>
+  <div class="top">
+    <button class="bubble aqua" id="soundBtn" aria-label="关闭音效"><svg><use href="#speaker"/></svg></button>
+    <div class="playOnly caption"><span id="modeName"></span><span id="reward" role="status" hidden></span></div>
+    <canvas class="demoOnly" id="comboTitle" width="672" height="232" aria-hidden="true"></canvas>
+    <button class="demoOnly bubble pink" id="demoClose" aria-label="返回首页"><svg><use href="#close"/></svg></button>
+    <button class="bubble violet" id="helpBtn" aria-label="玩法说明"><svg><use href="#help"/></svg></button>
+    <button class="bubble pink playOnly" id="pauseBtn" aria-label="暂停游戏"><svg><use href="#pause"/></svg></button>
+  </div>
+  <div class="playOnly hud">
+    <div><span>得分</span><strong id="score">0</strong></div>
+    <div><span id="subLabel">目标分数</span><strong id="goal">120</strong></div>
+    <div><span id="lastLabel">剩余步数</span><strong id="moves">22</strong></div>
+    <div id="progress"><i></i></div>
+  </div>
+  <section class="case" aria-label="巧克力棋盘">
+    <div class="rim">
+      <div id="board"></div>
+      <div id="fx"></div>
+    </div>
+    <div class="homeOnly glints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="homeOnly record"><svg><use href="#trophy"/></svg>最高分 <b id="best">0</b></div>
+  </section>
+  <div class="homeOnly actions">
+    <button class="big pink" id="startBtn"><svg><use href="#flag"/></svg><span id="beginText">开始闯关</span></button>
+    <div class="homeChoices">
+      <button class="big aqua" id="endlessBtn"><svg><use href="#infinity"/></svg><span id="freeLabel">无尽挑战</span></button>
+      <button class="big violet" id="demoBtn"><svg><use href="#demoWand"/></svg>特效体验</button>
+    </div>
+    <div class="shelf">
+      <button id="mapBtn" aria-label="选择关卡"><svg><use href="#select"/></svg><span id="mapText">选关</span></button>
+      <button id="rankingBtn"><svg><use href="#trophy"/></svg>成绩榜</button>
+      <button id="syncBtn"><svg><use href="#cloudToy"/></svg><span id="syncText">本机存档</span></button>
+    </div>
+  </div>
+  <section class="demoOnly" id="demoControls" aria-label="连消特效与音效">
+    <div id="demoNote"><button type="button" id="demoHint"><svg aria-hidden="true"><use href="#demoPlay"/></svg>双排破碎</button><div role="group" aria-label="消除效果" id="motionOptions"><button type="button" value="2">完整特效</button><button type="button" value="1">轻动效</button></div></div>
+    <div id="demoReadout" role="status"></div>
+    <div id="demoLevels" role="group" aria-label="连消次数"></div>
+    <button id="demoAuto" class="big pink">依次播放 1–7 连</button>
+  </section>
+  <div class="playOnly bottom">
+    <section id="tray" aria-label="待放置的巧克力"></section>
+    <div class="controls">
+      <button id="undoBtn"><i class="bubble violet"><svg><use href="#undo"/></svg></i>撤销</button>
+      <button id="hintBtn"><i class="bubble amber"><svg><use href="#hint"/></svg></i>提示</button>
+      <button id="restartBtn"><i class="bubble pink"><svg><use href="#reset"/></svg></i>重来</button>
+      <button id="levelMenuBtn"><i class="bubble aqua"><svg><use href="#select"/></svg></i>选关</button>
+    </div>
+  </div>
+</main>
+<dialog id="pop" aria-labelledby="popTitle">
+  <button class="bubble pink" id="closeBtn" aria-label="关闭"><svg><use href="#close"/></svg></button>
+  <h2 id="popTitle"></h2>
+  <div id="details"></div>
+  <div id="choices"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<div id="ghost" hidden></div>
+<script src="rules-88f607a1c4.js"></script>
+<script src="game-6db4ba1567.js"></script>
+</body></html>

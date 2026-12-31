@@ -3,168 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>skyeisrich · 玩得开心工作室</title>
-  <meta name="description" content="我是 Skye。我用 AI 做小游戏、写实测手记，也和有意思的创作者聊天。来海边逛逛我的作品屋、花田书桌和对谈灯塔。">
-  <meta name="theme-color" content="#e5dbfa">
-  <meta property="og:title" content="skyeisrich · 天大地大，不任我游吗？">
-  <meta property="og:description" content="做游戏、写手记、访谈创作者。选一个地方，和我去海边走走。">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="coast/open-sea.webp">
-  <link rel="canonical" href="https://skyeisrich.top/">
-  <link rel="icon" href="coast/star.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="coast/story.css">
-  <script src="coast/island.js" defer></script>
+  <title>skyeisrich</title>
+  <link rel="stylesheet" href="gallery.css">
 </head>
 <body>
-<svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
- <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10c2 0 3 1 4 4l2 8c.4 2.2-1.8 3.3-3.1 2l-3.5-3.3H7.6L4.1 19C2.8 20.3.6 19.2 1 17l2-8c1-3 2-4 4-4Z M6 10.5h4 M8 8.5v4 M16 11.7h.2 M18.1 9h.2"/></symbol>
- <symbol id="pages" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
- <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></symbol>
- <symbol id="spark" viewBox="0 0 24 24"><path d="M12 0C13.25 8 15 10 23 12 15 13 13 16 12 24 11 16 9 13 1 12 9 10 11 8 12 0Z" fill="currentColor" stroke="none"/></symbol>
- <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10q0 1-1 1h-5v-7H9v7H4q-1 0-1-1Z"/></symbol>
- <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
- <symbol id="mail" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="4.5" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
-</svg>
-<header class="topline">
-  <a class="logo" href="#top" aria-label="skyeisrich 首页">skyeisrich</a>
-  <div><a class="co-button" href="#links">联系我</a>
-  <button class="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="打开菜单"><span></span><span></span></button></div>
-</header>
-<div class="veil" hidden></div>
-<nav id="menu" aria-label="站点菜单" hidden>
- <a href="#top">首页</a><a href="#map">海岸地图</a><a href="#work">玩作品</a><a href="#writing">读手记</a><a href="#talks">看对谈</a><a href="claim.html">免费资料</a><a href="#links">联系我</a>
-</nav>
-<main>
-<section class="splash stage" id="top" aria-labelledby="intro">
- <picture><source media="(orientation:landscape)" srcset="coast/open-sea.webp"><img class="sea-photo" src="coast/open-sky.webp" alt="草地延伸到海边，一个女孩迎风张开双臂。" fetchpriority="high"></picture>
- <div class="motto">
-  <h1 id="intro" tabindex="-1"><span>天大地大，</span><span>不任我游吗？</span></h1>
-  <p>要么就学到，要么就得到。</p>
-  <a class="primary enter" href="#map">探索我的世界</a>
- </div>
-</section>
-<section class="atlas stage" id="map" aria-labelledby="destinations" hidden>
- <div class="scenery" id="terrain">
-  <picture><source media="(orientation:landscape)" srcset="coast/bay.webp"><img class="map-photo" src="coast/shore.webp" loading="lazy" alt="一条海边的小路，连着木屋、灯塔和花丛中的白色书桌。"></picture>
-  <div id="light"></div>
-  <canvas id="route" aria-hidden="true"></canvas>
-  <div class="map-title">
-   <h2 id="destinations" tabindex="-1">想先去哪儿？<svg aria-hidden="true"><use href="#spark"/></svg></h2>
+  <div class="stage" id="stage">
+    <section class="scene home" id="home" aria-label="首页">
+      <img class="room desktop-room" src="assets/room.png" alt="暖白房间里立着立体 skyeisrich，右侧拱门外是海和草坡，一幅淡紫薄纱从右上方向左下方轻扬。">
+      <img class="room mobile-room" src="assets/mob.png" alt="手机竖屏中的同一间暖白房间和立体 skyeisrich。">
+      <a class="contact-link" href="#contact">联系我 ↗</a>
+      <h1 class="slogan">天大地大，不任我游吗？</h1>
+      <button class="hot girl" type="button" data-egg aria-label="施工中的女孩"></button>
+      <button class="hot rich" type="button" data-egg aria-label="水晶 rich"></button>
+      <button class="curtain" id="curtainBtn" type="button" aria-label="探索我的世界">
+        <span>探索我的世界</span>
+      </button>
+      <nav class="mobile-entries" aria-label="三个入口">
+        <button type="button" data-open="game">游戏开发</button>
+        <button type="button" data-open="notes">KOC 实测</button>
+        <button type="button" data-open="talks">人物访谈</button>
+      </nav>
+    </section>
+
+    <section class="scene gallery" id="gallery" hidden aria-label="展厅">
+      <img class="room" src="assets/gallery.png" alt="弧形展厅，三座空白展台对着落地光影。">
+      <button class="back-home" type="button" data-go="home">回首页</button>
+      <a class="contact-link" href="#contact">联系我 ↗</a>
+      <div class="plinths">
+        <button class="exhibit" type="button" data-open="game">
+          <img src="assets/obj-0.png" alt="">
+          <span>游戏开发</span>
+        </button>
+        <button class="exhibit" type="button" data-open="notes">
+          <img src="assets/obj-1.png" alt="">
+          <span>KOC 实测</span>
+        </button>
+        <button class="exhibit" type="button" data-open="talks">
+          <img src="assets/obj-2.png" alt="">
+          <span>人物访谈</span>
+        </button>
+      </div>
+    </section>
   </div>
-  <a href="#work" class="pin cabinPin" data-loc="0"><span><svg aria-hidden="true"><use href="#pad"/></svg>玩作品</span></a>
-  <a href="#writing" class="pin deskPin" data-loc="1"><span><svg aria-hidden="true"><use href="#pages"/></svg>读手记</span></a>
-  <a href="#talks" class="pin beaconPin" data-loc="2"><span><svg aria-hidden="true"><use href="#mic"/></svg>看对谈</span></a>
-  <div class="hint"><p id="hint">点一个地方，跟我去逛逛</p><div class="marks" aria-hidden="true"><i></i><i></i><i></i></div><button id="reward" aria-label="收下海岸明信片" hidden></button></div>
- </div>
-</section>
-<section class="room" id="work" hidden aria-labelledby="work-title">
- <div class="cabin-view stage">
-  <div class="cabin-ticket"><p>作品屋　/　小游戏</p><h2 id="work-title" tabindex="-1">巧克力融融乐</h2><svg aria-hidden="true"><use href="#spark"/></svg></div>
-  <div class="cabin-actions">
-   <button class="primary" id="try"><svg aria-hidden="true"><use href="#pad"/></svg>试玩一关</button>
-   <button id="all-projects">看全部作品</button>
-  </div>
- </div>
- <section class="listing" id="portfolio" aria-labelledby="portfolio-title">
-  <h2 id="portfolio-title" tabindex="-1">目前已制作</h2>
-  <div class="index-list">
-   <a href="2026-ai-report.html"><b>2026 人机共处年度报告</b><small>年度回顾</small><p>从改手机界面到反复提审，我和 AI 做游戏的这一年。</p></a>
-   <a href="https://x.com/Skyeisrich/status/2134590729918038438"><b>AI Agent 多助手协作流</b><small>实操手记</small><p>用一个共享文件夹，让几个 AI 助手接着彼此的进度往下做。</p></a>
-   <a href="https://github.com/Skyeisrich106613/skye-publish-assistant"><b>Skye 多平台发布助手</b><small>GitHub</small><p>让浏览器帮我填写不同平台的标题、正文、标签和封面。</p></a>
-   <a href="https://github.com/Skyeisrich106613/x-liusu-monitor"><b>X 流速监控插件</b><small>GitHub</small><p>在时间线里看一条帖子每小时有多少浏览。</p></a>
-   <a href="https://github.com/Skyeisrich106613/grid-pop"><b>方块大爆炸 / 巧克力融融乐</b><small>GitHub</small><p>把不同形状的方块放进棋盘，填满一行或一列就能消除。</p></a>
-  </div>
-  <h3>换个玩法</h3>
-  <div class="index-list compact">
-   <a href="https://playmyai.com/g/kizcrft9"><b>方块大爆炸</b><small>PlayMyAI</small></a>
-   <a href="christmas-grid-pop/index.html"><b>圣诞方块大爆炸</b><small>直接玩</small></a>
-   <a href="https://www.bilibili.com/toy/YU3jryDEg1sy7V67/index.html"><b>中国胃人格鉴定局</b><small>哔哩哔哩</small></a>
-   <a href="https://www.bilibili.com/toy/Skye-is-rich/index.html"><b>测一测你的灵魂适配什么样的野生动物</b><small>哔哩哔哩</small></a>
-   <a href="https://pet.skyeisrich.top"><b>PawTrail · AI 宠物视频</b><small>去看看</small></a>
-  </div>
-  <a class="primary" href="#links">获取联系方式</a>
- </section>
-</section>
-<section class="room editorial" id="writing" hidden aria-label="花田手记">
- <div class="editor-photo flower" role="img" aria-label="野花丛里摆着我的白色书桌"></div>
- <div class="paper">
-  <div class="category"><svg aria-hidden="true"><use href="#pages"/></svg>花田手记<span class="count"></span></div>
-  <article>
-   <h2 tabindex="-1">礼品卡到账了，<br>订阅怎么还没开？</h2>
-   <p>那天在龙华寺门口，我晒了张新办的卡，问大家到底好不好用。办它的理由里，除了想订阅 AI 工具，还有一个很简单的理由。卡面那朵向日葵，真好看。</p>
-   <p>等到礼品卡余额到账，我还挺激动。再点订阅，屏幕却让我联系 Apple 支持。客服让我等 72 小时。</p>
-   <p>那三天里，有人问我值不值得去办卡，也有人跟我一样，钱充进去了，订阅还是开不了。后来我终于订上了 ChatGPT，第一件惦记着的事，就是回去告诉那群等消息的人。</p>
-   <p>72 小时是客服给我这次的答复。每个人遇到的情况可能不一样。</p>
-   <a class="text-link" href="https://x.com/Skyeisrich/status/2137536313884610843">读当时的完整记录</a>
-  </article>
-  <article hidden>
-   <h2 tabindex="-1">写完了游戏，<br>才发现注册错了。</h2>
-   <p>我给小程序取名「玩咖」，希望来的人都玩得开心。我以为它像一家店，招牌叫玩咖，进门就能玩《巧克力融融乐》。</p>
-   <p>提交审核才知道，名字对不上。我试过在游戏名前面加上「玩咖」，也没解决。后来问了做微信小游戏的朋友，才弄清楚我一开始选的是小程序，想做的却是小游戏。</p>
-   <p>下次开工前，我会先核对两件事。这个项目要注册什么类型？玩家点开时，到底会看到哪个名字？</p>
-  </article>
-  <button class="primary next">下一篇</button>
-  <h3>更多实操记录</h3>
-  <div class="index-list compact">
-   <a href="https://x.com/Skyeisrich/status/2134833230142738746"><b>五大平台集体入局 AI 小游戏与《巧克力融融乐》上线 TapTap</b><small>X</small></a>
-   <a href="https://x.com/Skyeisrich/status/2132866944047198499"><b>我把自己做的游戏投给 YouTube 了</b><small>X</small></a>
-   <a href="https://x.com/Skyeisrich/status/2134590729918038438"><b>让多个 AI Agent 用共享文件夹当邮箱互相交接干活</b><small>X</small></a>
-   <a href="https://x.com/Skyeisrich/status/2133175568116166739"><b>How to Recreate a Viral TikTok Video 1:1 with Muse</b><small>X</small></a>
-   <a href="https://x.com/Skyeisrich/status/2134159789676773758"><b>如何兑换 TIBO 的一百美刀</b><small>X</small></a>
-  </div>
-  <div class="resources"><a class="text-link" href="claim.html">看三份速查表</a><a class="text-link" href="#links">获取联系方式</a></div>
- </div>
-</section>
-<section class="room editorial" id="talks" hidden aria-label="灯塔对谈">
- <div class="editor-photo tower" role="img" aria-label="海岬尽头的白色灯塔"></div>
- <div class="paper">
-  <div class="category"><svg aria-hidden="true"><use href="#mic"/></svg>灯塔对谈 · 采访手记<span class="count"></span></div>
-  <article>
-   <h2 tabindex="-1">从拳击到做游戏，<br>跨度真有那么大吗？</h2>
-   <p>采访 Bobo 之前，我最想问他，为什么会从拳击转去做游戏？在我看来，这是两个完全不搭边的行当。</p>
-   <p>聊起来才知道，他以前也要做大量策划。原来换了行业，以前反复练过的本事还在。</p>
-   <p>现在我准备采访，会先翻对方过去写的东西，再去试他做的作品。比起一句「怎么做到的」，我更想找出那一步，看起来跨得很远，其实他早就为它做了准备。</p>
-  </article>
-  <article hidden>
-   <h2 tabindex="-1">能做出来，<br>我就会想玩吗？</h2>
-   <p>跟 Bobo 聊起 AI 做游戏，我想到自己试做的第一款消消乐。游戏跑起来了，可我自己根本不想打开它。</p>
-   <p>后来做《巧克力融融乐》，我花了不少心思重做画面。同事说他喜欢新的棋子，却觉得老版本更轻松，颜色也更鲜亮。</p>
-   <p>玩法几乎没变，感受却变了。这个问题，我还在琢磨。</p>
-  </article>
-  <button class="primary next">下一篇</button>
-  <h3>下一场，聊聊你？</h3>
-  <p>我喜欢听一个人从哪里起步，中途走过什么弯路，最后靠什么走到了今天。</p>
-  <a class="text-link" href="#links">获取联系方式</a>
- </div>
-</section>
-<section class="room contact" id="links" hidden aria-labelledby="invite">
- <div class="letter">
-  <div class="letterhead">skyeisrich<svg aria-hidden="true"><use href="#spark"/></svg></div>
-  <h2 id="invite" tabindex="-1">联系我</h2>
-  <p>直接写信或到 X 找我就行。</p>
-  <div class="address"><a id="email" href="mailto:skyeisrich@muse.ai">skyeisrich@muse.ai</a><button id="copy" type="button">复制邮箱</button></div>
-  <div class="reach">
-   <a class="primary" href="mailto:skyeisrich@muse.ai"><svg aria-hidden="true"><use href="#mail"/></svg>写邮件给我</a>
-   <a class="secondary" href="https://x.com/Skyeisrich">在 X 上找我</a>
-  </div>
-  <div class="elsewhere"><a href="https://github.com/Skyeisrich106613">GitHub</a><a href="https://www.youtube.com/@Skye-is-rich">YouTube</a><a href="claim.html">免费资料</a></div>
- </div>
-</section>
-</main>
-<div class="returnbar" hidden><a class="back" href="#map"><svg aria-hidden="true"><use href="#home"/></svg><span>回到海岸</span></a><button class="progress" title="探索进度"><svg aria-hidden="true"><use href="#spark"/></svg><span>0 / 3</span></button></div>
-<dialog id="chocolate" aria-labelledby="game-title">
- <button class="close" aria-label="结束试玩"><svg aria-hidden="true"><use href="#cross"/></svg></button>
- <h2 id="game-title">巧克力融融乐</h2>
- <p id="info" aria-live="polite"></p><div id="board"></div>
- <div class="game-bottom"><button id="replay" class="primary" hidden>再玩一局</button><button class="exit">回到作品屋</button></div>
-</dialog>
-<dialog id="postcard" aria-labelledby="gift">
- <button class="close" aria-label="关闭明信片"><svg aria-hidden="true"><use href="#cross"/></svg></button>
- <img src="coast/open-sea.webp" loading="lazy" alt="在一片野花中拥抱大海"><div class="marks"><i></i><i></i><i></i></div>
- <h2 id="gift">天大地大，不任我游吗？</h2><p>你集齐了海岸上的三颗星。</p><div class="sign">skyeisrich</div>
- <a download="skyeisrich-postcard.jpg" href="coast/postcard.jpg" class="primary">保存明信片</a>
-</dialog>
-<div id="notice" role="status" hidden></div>
-<noscript><p>请启用 JavaScript 探索海岸，或直接 <a href="claim.html">领取免费资料</a>、<a href="mailto:skyeisrich@muse.ai">联系 Skye</a>。</p></noscript>
+
+  <dialog id="panel">
+    <button class="close" type="button" id="closePanel" aria-label="关闭">关闭</button>
+    <div id="panelBody"></div>
+  </dialog>
+  <p class="toast" id="toast" hidden></p>
+  <script src="gallery.js"></script>
 </body>
 </html>
